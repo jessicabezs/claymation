@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `render.mjs` left out a misspelt option without a word, so `--stil 0` rendered the whole film. It now stops and names the option.
+- `render.mjs --glb --mp4` wrote only the model, and `--still 0 --mp4` only the still. Outputs that cannot go in one run now say so.
+
 ## 1.5.0 (2026-12-29)
 
 ### Added

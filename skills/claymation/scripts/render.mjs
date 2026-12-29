@@ -56,6 +56,11 @@ const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1).filter((l, i, a) => a.slice(0, i + 1).every((m) => m.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i < 0 ? def : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
 const hasOpt = (name) => args.includes('--' + name);
+// A misspelt option would otherwise be left out without a word: `--stil 0` renders the whole film.
+const OPTIONS = ['still', 'sheet', 'mp4', 'webp', 'gif', 'width', 'gif-width', 'out', 'size', 'seconds', 'fps', 'light', 'nolens', 'grain', 'ss',
+  'frames', 'workers', 'stats', 'crop', 'loopcheck', 'clear', 'fast', 'watch', 'glb', 'obj', 'at', 'set', 'scale', 'serve', 'help'];
+const unknown = args.find((a) => a.startsWith('--') && !OPTIONS.includes(a.slice(2)));
+if (unknown) { console.error(`Unknown option ${unknown}. Run with --help to see them all.`); process.exit(1); }
 const serveMode = hasOpt('serve');
 const watchMode = hasOpt('watch');
 const fastPng = hasOpt('fast');
@@ -521,6 +526,9 @@ const out = opt('out', path.join('out', path.basename(scenePath, '.js')));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
 const exporting = opt('glb', false) !== false || opt('obj', false) !== false;
+// One run makes one kind of thing, so say so rather than leave the others out.
+const kinds = [['glb', 'obj'], ['stats'], ['loopcheck'], ['still'], ['sheet'], ['mp4', 'webp', 'gif', 'frames']].map((k) => k.filter(hasOpt)).filter((k) => k.length);
+if (kinds.length > 1) { console.error(`${kinds.map((k) => '--' + k[0]).join(' and ')} cannot go in one run: render them one at a time`); process.exit(1); }
 if (exporting) overrides.lens = false;
 const baseOverrides = { ...overrides };
 const still = opt('still', null);

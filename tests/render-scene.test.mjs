@@ -30,3 +30,21 @@ test('a syntax error in an existing scene keeps the full Node diagnostic', () =>
   assert.match(result.stderr, /broken-scene\.js/);
   assert.doesNotMatch(result.stderr, /Scene file not found/);
 });
+
+test('a misspelt option names itself and renders nothing', () => {
+  const out = path.join(tmp, 'typo');
+  const result = run(path.join(root, 'skills/claymation/assets/scenes/bunny.js'), '--stil', '0', '--out', out);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^Unknown option --stil\./);
+  assert.ok(!fs.existsSync(`${out}.mp4`));
+});
+
+test('outputs that cannot go in one run say so instead of leaving some out', () => {
+  const bunny = path.join(root, 'skills/claymation/assets/scenes/bunny.js');
+  for (const [flags, said] of [[['--mp4', '--glb'], '--glb and --mp4'], [['--still', '0', '--webp'], '--still and --webp'], [['--sheet', '4', '--still', '0'], '--still and --sheet']]) {
+    const result = run(bunny, ...flags, '--out', path.join(tmp, 'both'));
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.startsWith(`${said} cannot go in one run`), result.stderr);
+  }
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('both')), []);
+});
