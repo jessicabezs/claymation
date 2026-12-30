@@ -564,6 +564,9 @@ const out = opt('out', path.join('out', path.basename(scenePath, '.js')));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
 const exporting = opt('glb', false) !== false || opt('obj', false) !== false;
+// One run makes one kind of thing, so say so rather than leave the others out.
+const kinds = [['glb', 'obj'], ['stats'], ['loopcheck'], ['still'], ['sheet'], ['mp4', 'webp', 'gif', 'frames']].map((k) => k.filter((o) => hasOpt(o))).filter((k) => k.length);
+if (kinds.length > 1) { console.error(`${kinds.map((k) => '--' + k[0]).join(' and ')} cannot go in one run: render them one at a time`); process.exit(1); }
 if (exporting) overrides.lens = false;
 const baseOverrides = { ...overrides };
 const still = opt('still', null);

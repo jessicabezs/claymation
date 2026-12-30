@@ -53,3 +53,13 @@ test('known options, negative numbers and 1280x720 are not rejected', () => {
   const eqForm = run(missing, '--size=4k', '--still=0');
   assert.equal(eqForm.stderr.trim(), `Scene file not found: ${missing}`);
 });
+
+test('outputs that cannot go in one run say so instead of leaving some out', () => {
+  const bunny = path.join(root, 'skills', 'claymation', 'assets', 'scenes', 'bunny.js');
+  for (const [flags, said] of [[['--mp4', '--glb'], '--glb and --mp4'], [['--still', '0', '--webp'], '--still and --webp'], [['--sheet=4', '--still=0'], '--still and --sheet']]) {
+    const result = run(bunny, ...flags, '--out', path.join(tmp, 'both'));
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr.trim(), `${said} cannot go in one run: render them one at a time`);
+  }
+  assert.deepEqual(fs.readdirSync(tmp).filter((f) => f.startsWith('both')), []);
+});
